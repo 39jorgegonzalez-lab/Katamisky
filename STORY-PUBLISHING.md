@@ -210,3 +210,7 @@ The canonical desktop format is the existing **680px text column at a 1440px vie
 Balanced paragraph wrapping prevents accidental tiny end lines in supporting browsers. It changes no characters or paragraph boundaries. Other engines may wrap differently; paragraph-ending lines can naturally be shorter. Do not introduce nonbreaking text, shrink fonts, or alter memoir prose to force an exact count.
 
 Page numbers still derive continuously from finalized `pageBreaks`. Existing URLs and local `#page-N` hashes retain their meaning as installment reading positions. New saved positions include their pagination boundaries; when boundaries change, restoration selects the new page containing the start of the previously saved page, favoring a little rereading over skipping text. `legacyPageBreaks` records the pre-density boundaries for older saves that lacked this metadata; keep that initial fallback unchanged.
+
+## Reader-facing dates
+
+Publication and saved-progress dates are internal only. Never display them in installment headers, homepage cards, Story, Chapter or Archive navigation. Headers show only the derived page range (for example, “Pages 11–15”). Keep technical publication dates for validation, ordering and structured data; do not alter dates that are part of approved memoir prose. The shared listing renderer and installment template apply this presentation rule automatically to future installments.

@@ -96,8 +96,8 @@ def layout(title, description, url, body, active='', reader=False, document=Fals
 def listing(group, latest_url, start=1):
     rows = []
     for installment_number, item in enumerate(group, start):
-        latest = ' · Latest installment' if item['url'] == latest_url else ''
-        rows.append(f'<li><a href="{item["url"]}"><span class="index-number">{installment_number:02}</span><span><span class="item-title">{e(item["title"])}</span><span class="small"><time datetime="{item["date"]}">{item["date"]}</time>{latest}</span><span class="current-position" data-position="{item["url"]}" hidden>Your saved reading position</span></span><span aria-hidden="true">→</span></a></li>')
+        latest = '<span class="small">Latest installment</span>' if item['url'] == latest_url else ''
+        rows.append(f'<li><a href="{item["url"]}"><span class="index-number">{installment_number:02}</span><span><span class="item-title">{e(item["title"])}</span>{latest}<span class="current-position" data-position="{item["url"]}" hidden>Your saved reading position</span></span><span aria-hidden="true">→</span></a></li>')
     return '<ol class="index-list">'+''.join(rows)+'</ol>'
 
 
@@ -364,10 +364,10 @@ def build(root, export=False, preview=False):
     template = (root/'templates/story-installment.html').read_text()
     for n,item in enumerate(items):
         c = chapter_map[item['chapter']]
-        values = {'CHAPTER_URL':f'/story/{c["id"]}/','CHAPTER_NUMBER':e(c['number']),'CHAPTER_TITLE':e(c['title']),'INSTALLMENT_NUMBER':str(n+1),'TITLE':e(item['title']),'DATE':e(item['date']),'DATE_LABEL':e(item['date']),'PAGE_NUMBER': ' · Page '+e(item['pageNumber']) if item.get('pageNumber') is not None else '', 'MEMOIR_TEXT':item['prose'], 'END_STATE': '<p class="small">You’re caught up with Henry’s story.</p>' if item['url']==latest else '', 'PREVIOUS':f'<a href="{items[n-1]["url"]}" rel="prev">← Previous</a>' if n else '<span></span>', 'NEXT':f'<a class="next" href="{items[n+1]["url"]}" rel="next" data-next>Next →</a>' if n+1<len(items) else '<span></span>', 'OBJECTS':object_module(item), 'EMAIL_MODULE':''}
+        values = {'CHAPTER_URL':f'/story/{c["id"]}/','CHAPTER_NUMBER':e(c['number']),'CHAPTER_TITLE':e(c['title']),'INSTALLMENT_NUMBER':str(n+1),'TITLE':e(item['title']),'PAGE_NUMBER': 'Page '+e(item['pageNumber']) if item.get('pageNumber') is not None else '', 'MEMOIR_TEXT':item['prose'], 'END_STATE': '<p class="small">You’re caught up with Henry’s story.</p>' if item['url']==latest else '', 'PREVIOUS':f'<a href="{items[n-1]["url"]}" rel="prev">← Previous</a>' if n else '<span></span>', 'NEXT':f'<a class="next" href="{items[n+1]["url"]}" rel="next" data-next>Next →</a>' if n+1<len(items) else '<span></span>', 'OBJECTS':object_module(item), 'EMAIL_MODULE':''}
         values.update(CHAPTER_LABEL=e(chapter_label(c)), INDEX_LABEL='Prologue Index' if c.get('kind') == 'prologue' else 'Chapter Index', INSTALLMENT_NUMBER=str(sum(i['chapter'] == item['chapter'] for i in items[:n+1])))
         # Published ranges are derived; the old manual pageNumber field cannot override them.
-        values['PAGE_NUMBER'] = (f' · Pages {item["pageStart"]}–{item["pageEnd"]}' if item['pageCount'] > 1 else f' · Page {item["pageStart"]}') if item['pageCount'] is not None else ''
+        values['PAGE_NUMBER'] = (f'Pages {item["pageStart"]}–{item["pageEnd"]}' if item['pageCount'] > 1 else f'Page {item["pageStart"]}') if item['pageCount'] is not None else ''
         # Editorial comments remain in the excluded source, not the visitor document.
         markup = re.sub(r'<!--.*?-->','',template,flags=re.S)
         markup = re.sub(r'\{\{([A-Z_]+)\}\}',lambda m:values[m[1]],markup)
